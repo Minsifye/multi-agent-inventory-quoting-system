@@ -1,0 +1,25 @@
+**Internal Memo**  
+**Date:** 2025-04-17  
+**To:** Team  
+**From:** Business Advisor  
+
+**Subject:** Operational Review and Recommendations  
+
+**1. Key Performance Figures:**  
+- Cash Balance: $46,639.47  
+- Inventory Value: $4,053.90  
+- Total Revenue from top-selling products:  
+  - Large poster paper: $2,185.00 (2,300 units)  
+  - Cardstock: $516.00 (3,500 units)  
+  - A4 paper: $487.50 (11,250 units)  
+
+**2. Main Reasons Orders Were Lost:**  
+- Non-carried items: Significant declines were due to requests for popular items like colorful poster paper and A3 paper which we do not stock.  
+- Delays: Some orders were partially fulfilled due to stock being too late to meet demand.  
+
+**3. Recommendations for Increasing Revenue and Efficiency:**  
+- **Stock Expansion:** Introduce A3 paper and colorful poster paper to meet customer demand.  
+- **Reorder Strategy:** Increase stock levels of A4 paper and cardstock as they are top sellers and ensure they do not fall below minimum stock levels.  
+- **Enhance Inventory Monitoring:** Regularly review inventory to ensure prompt restocking of high-demand items and avoid delays in order fulfillment.  
+
+By implementing these strategies, we can enhance customer satisfaction and solidify our market position.

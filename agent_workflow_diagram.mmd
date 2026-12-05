@@ -1,0 +1,52 @@
+flowchart LR
+    CUST(["Customer request<br/>text + request date + customer context"])
+    REPLY(["Customer reply<br/>items, unit prices, discount reason,<br/>total, delivery date,<br/>reasons for declined items"])
+
+    subgraph ORCH["1 ORCHESTRATOR AGENT: handles inquiries, delegates in fixed order, writes reply"]
+        direction TB
+        OT["<b>Tools (delegation)</b><br/>① delegate_inventory_assessment → Inventory Agent<br/>② delegate_quote_generation → Quoting Agent<br/>③ delegate_order_fulfillment → Inventory Agent (restock) then Sales Agent<br/>④ get_order_summary: customer-safe outcome from shared state<br/><i>final_answer check blocks internal details: margins, cash, errors</i>"]
+    end
+
+    subgraph INV["2 INVENTORY AGENT: stock, delivery feasibility, reorder decisions"]
+        direction TB
+        IT["<b>get_inventory_snapshot</b>: list stocked items → <i>get_all_inventory</i><br/><b>check_item_stock</b>: stock vs min level → <i>get_stock_level</i><br/><b>estimate_supplier_delivery</b>: supplier lead time → <i>get_supplier_delivery_date</i><br/><b>record_order_line</b>: map request text to exact catalog item<br/><b>evaluate_order_feasibility</b>: stock + lead time vs deadline, plan reorders<br/>→ <i>get_stock_level, get_supplier_delivery_date, get_cash_balance</i><br/><b>place_restock_orders</b>: buy shortfall + top up to min level<br/>→ <i>create_transaction('stock_orders'), get_cash_balance, get_supplier_delivery_date</i>"]
+    end
+
+    subgraph QUO["3 QUOTING AGENT: pricing and bulk discounts"]
+        direction TB
+        QT["<b>search_past_quotes</b>: similar historical quotes → <i>search_quote_history</i><br/><b>calculate_quote</b>: list price × qty, bulk tiers<br/>5% ≥1,000 units · 10% ≥5,000 · 15% ≥10,000"]
+    end
+
+    subgraph SAL["4 SALES AGENT: finalises transactions"]
+        direction TB
+        ST["<b>check_cash_balance</b>: pre-sale check → <i>get_cash_balance</i><br/><b>run_financial_health_check</b>: for orders over $500 → <i>generate_financial_report</i><br/><b>finalize_sale</b>: verify stock, record sale at quoted price<br/>→ <i>get_stock_level, create_transaction('sales')</i>"]
+    end
+
+    subgraph ADV["5 BUSINESS ADVISOR AGENT: internal review after all requests"]
+        direction TB
+        AT["<b>get_financial_report</b>: cash, assets, top sellers, low stock → <i>generate_financial_report</i><br/><b>get_request_outcomes</b>: fulfilled / declined analysis<br/><b>get_inventory_snapshot</b> → <i>get_all_inventory</i>"]
+    end
+
+    STATE[("Shared RequestState<br/>order lines + statuses, restock plan,<br/>quote, transaction ids, outcome")]
+    DB[("SQLite DB<br/>transactions · inventory<br/>quotes · quote_requests")]
+
+    CUST --> ORCH
+    ORCH -- "① request text, date" --> INV
+    INV -- "per-line status: in stock / restock / too late / not carried + reason" --> ORCH
+    ORCH -- "② fulfillable lines + customer context" --> QUO
+    QUO -- "subtotal, discount, total, pricing rationale" --> ORCH
+    ORCH -- "③a quoted order: place restocks" --> INV
+    ORCH -- "③b quoted order: finalise" --> SAL
+    SAL -- "confirmation, amount charged, delivery date" --> ORCH
+    ORCH --> REPLY
+
+    INV <--> STATE
+    QUO <--> STATE
+    SAL <--> STATE
+    ORCH -- "④ read" --> STATE
+    STATE -- "request history" --> ADV
+
+    INV <-- "SQL" --> DB
+    QUO <-- "SQL" --> DB
+    SAL <-- "SQL" --> DB
+    ADV <-- "SQL" --> DB
