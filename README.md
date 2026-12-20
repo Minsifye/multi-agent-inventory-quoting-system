@@ -28,7 +28,7 @@ A team of five LLM agents that reads a customer's free-text paper-supply request
 
 ## Overview
 
-A paper supply company loses sales because it answers customer inquiries slowly, can't tell quickly whether it can deliver by the customer's deadline, and quotes inconsistently. This system automates that flow. For every incoming request it decides what can be supplied and by when, prices it using bulk-discount rules and past quotes, restocks from suppliers if needed, and replies to the customer with the reasons for anything it can't fulfil.
+Built an end-to-end quoting and inventory automation system for a paper supply company to eliminate slow response times and inconsistent pricing. The workflow evaluates incoming requests against stock levels and deadlines, generates bulk-discounted quotes using historical data, triggers supplier restocks, and drafts customer replies detailing fulfillment constraints.
 
 ## What It Can Do
 
